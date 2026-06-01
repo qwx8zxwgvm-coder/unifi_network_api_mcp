@@ -41,6 +41,7 @@ class UniFiClient:
             base_url=self.base_url,
             headers=self.headers,
             timeout=httpx.Timeout(settings.api_timeout),
+            verify=False,
         )
         return self
     
@@ -219,29 +220,37 @@ class UniFiClient:
         """Get all items from a paginated endpoint."""
         if params is None:
             params = {}
-        
+
+        # Cloud API returns all data in one response, no pagination
+        if settings.is_cloud:
+            response = await self.get(path, params=params)
+            items = response.get("data", [])
+            if max_items:
+                return items[:max_items]
+            return items
+
         all_items = []
         offset = 0
         limit = params.get("limit", settings.default_page_size)
-        
+
         while True:
             page_params = {**params, "offset": offset, "limit": limit}
             response = await self.get(path, params=page_params)
-            
+
             items = response.get("data", [])
             all_items.extend(items)
-            
+
             # Check if we've reached the desired number of items
             if max_items and len(all_items) >= max_items:
                 return all_items[:max_items]
-            
+
             # Check if there are more pages
             total_count = response.get("totalCount", 0)
             if offset + len(items) >= total_count or not items:
                 break
-            
+
             offset += limit
-        
+
         return all_items
 
 

@@ -55,6 +55,13 @@ class Settings(BaseSettings):
         alias="UNIFI_DEFAULT_PAGE_SIZE"
     )
     
+    # API mode: "local" for direct controller, "cloud" for Site Manager at api.ui.com
+    api_mode: str = Field(
+        "local",
+        description="API mode: 'local' for direct controller or 'cloud' for Site Manager",
+        alias="UNIFI_API_MODE"
+    )
+
     # Logging settings
     log_level: str = Field(
         "INFO",
@@ -68,12 +75,20 @@ class Settings(BaseSettings):
         """Ensure controller URL ends without trailing slash."""
         if isinstance(v, str):
             return v.rstrip("/")
-        return v
+        return str(v).rstrip("/")
     
     @property
     def api_base_url(self) -> str:
         """Get the full API base URL."""
-        return f"{self.unifi_controller_url}/proxy/network/integration/v1"
+        base = str(self.unifi_controller_url).rstrip("/")
+        if self.api_mode == "cloud":
+            return f"{base}/ea"
+        return f"{base}/proxy/network/integration/v1"
+
+    @property
+    def is_cloud(self) -> bool:
+        """Check if running in cloud API mode."""
+        return self.api_mode == "cloud"
 
 
 # Global settings instance
