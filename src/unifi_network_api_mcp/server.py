@@ -33,6 +33,19 @@ logger = logging.getLogger(__name__)
 # Create the MCP server
 unifi_mcp = FastMCP(
     "UniFi Network API MCP Server",
+    instructions=(
+        "Mike London's UniFi fleet (home rack + Miller's restaurant). Before ANY "
+        "UniFi operation, read the canonical references on disk: "
+        "CLAUDE/platform/unifi-fleet.yaml (inventory/IPs/keys), "
+        "CLAUDE/platform/unifi-kb/ (per-model refs; OPERATOR.md = the full "
+        "operator playbook incl. curl patterns, Safari fetch-hook, gotchas; "
+        "Restaurant_Topology.md = START for restaurant WiFi/POS). "
+        "HARD RULES: no live restaurant network changes during service. "
+        "Destructive mutation (pool destroy, factory reset, adopt/unadopt, mass "
+        "port reconfig), firmware changes, admin/SSH changes: explicit Mike "
+        "confirmation first. Read-ops/status/SMART/alert triage: proceed. Each "
+        "console has its OWN API key (UDM key never authorizes UNAS)."
+    ),
     dependencies=[
         "httpx>=0.27.0",
         "pydantic>=2.7.0",
